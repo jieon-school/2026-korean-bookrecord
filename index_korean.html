@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>생기부 독서활동기록 마스터 [국어(언어와 매체)]</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- SheetJS (Excel Export) CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- PDF.js (PDF Text Extract in Browser) CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  </script>
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossOrigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#faf5ff',
+              100: '#f3e8ff',
+              200: '#e9d5ff',
+              300: '#d8b4fe',
+              400: '#c084fc',
+              500: '#a855f7',
+              600: '#9333ea',
+              700: '#7e22ce',
+              800: '#6b21a8',
+              900: '#581c87',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, Roboto, "Segoe UI", sans-serif;
+      background-color: #f8fafc;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-900 selection:bg-purple-500 selection:text-white">
+
+  <!-- ===================== HEADER / NAVBAR ===================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-purple-500/20">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-lg text-slate-900 tracking-tight">생기부 독서기록 [국어(언어와 매체)]</span>
+              <span class="px-2 py-0.5 text-xs font-semibold rounded-md bg-purple-50 text-purple-700 border border-purple-200">
+                과목 세특 연계
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 hidden sm:block">
+              2026학년도 국어(언어와 매체) 교과 세특 독서활동 기록 자동 검증 및 수합기
+            </p>
+          </div>
+        </div>
+
+        <!-- Mode Switcher Tabs -->
+        <div class="flex items-center gap-2 sm:gap-4">
+          <nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button
+              id="tab-btn-student"
+              onclick="switchTab('student')"
+              class="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-purple-700 shadow-sm"
+            >
+              <i data-lucide="graduation-cap" class="w-4 h-4 text-purple-600"></i>
+              <span>학생용 작성</span>
+            </button>
+
+            <button
+              id="tab-btn-teacher"
+              onclick="switchTab('teacher')"
+              class="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900"
+            >
+              <i data-lucide="shield-check" class="w-4 h-4 text-slate-500"></i>
+              <span>교사용 관리자</span>
+            </button>
+          </nav>
+
+          <button
+            id="btn-logout"
+            onclick="logoutAdmin()"
+            class="hidden items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 border border-slate-200 rounded-lg transition"
+          >
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>로그아웃</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ===================== VIEW 1: STUDENT VIEW ===================== -->
+    <div id="view-student" class="space-y-6">
+      <!-- Guide Banner -->
+      <div class="bg-gradient-to-r from-purple-700 via-purple-600 to-indigo-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-purple-500/15 relative overflow-hidden">
+        <div class="relative z-10 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-semibold mb-3 border border-white/20">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>2026학년도 국어(언어와 매체) 과목별 세특 독서활동상황</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight leading-tight">
+            국어(언어와 매체) 수업 및 탐구와 연계된 책을 제출하세요!
+          </h1>
+          <p className="text-xs sm:text-sm text-purple-100 mt-2.5 leading-relaxed font-medium">
+            • 반드시 <span class="font-bold text-white underline underline-offset-4">국어(언어와 매체)</span> 교과목과 관련하여 탐구하고 읽은 책만 입력합니다.<br />
+            • <span class="font-bold text-amber-300">국어(언어와 매체) 과목별 세부능력특기사항</span>에 기재될 독서 기록입니다. (공통/자율/진로 영역 독서기록은 공통 수합 시스템을 이용하세요.)<br />
+            • 생기부 표준 기재 규격인 <span class="bg-white/25 px-1.5 py-0.5 rounded text-white font-bold">도서명(저자)</span> 형식으로 실시간 검증 및 자동 교정을 지원합니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- 1. Student Login Card (When NOT logged in) -->
+      <div id="student-login-card" class="max-w-xl mx-auto my-6 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xl">
+        <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
+          <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-lg shadow-inner">
+            <i data-lucide="user-check" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">국어(언어와 매체) 학생 본인 확인</h2>
+            <p class="text-xs text-slate-500">학적을 입력하면 내 교과 독서기록을 작성하거나 이전에 제출한 내용을 확인·수정할 수 있습니다.</p>
+          </div>
+        </div>
+
+        <form onsubmit="handleStudentLogin(event)" class="space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5 flex items-center gap-1">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
+                학년도
+              </label>
+              <input type="text" value="2026학년도" disabled class="w-full px-3 py-2.5 text-sm bg-slate-100 border border-slate-200 rounded-xl text-slate-700 font-medium text-center cursor-not-allowed" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">
+                학년 <span class="text-rose-500">*</span>
+              </label>
+              <select id="login-student-grade" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-purple-500 outline-none">
+                <option value="1">1학년</option>
+                <option value="2">2학년</option>
+                <option value="3" selected>3학년</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">
+                반 <span class="text-rose-500">*</span>
+              </label>
+              <div class="relative">
+                <input type="number" id="login-student-class" min="1" max="20" placeholder="예: 3" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-purple-500 outline-none" />
+                <span class="absolute right-3 top-2.5 text-xs text-slate-400 pointer-events-none">반</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">
+                번호 <span class="text-rose-500">*</span>
+              </label>
+              <div class="relative">
+                <input type="number" id="login-student-number" min="1" max="50" placeholder="예: 15" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-purple-500 outline-none" />
+                <span class="absolute right-3 top-2.5 text-xs text-slate-400 pointer-events-none">번</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5 flex items-center gap-1">
+              <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i>
+              학생 이름 <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="login-student-name" placeholder="홍길동" required class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-purple-500 outline-none" />
+          </div>
+
+          <!-- Notice Box -->
+          <div class="p-3.5 rounded-xl bg-purple-50/90 border border-purple-200/80 flex items-start gap-2.5 text-xs sm:text-sm text-purple-950 leading-relaxed">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-purple-600 shrink-0 mt-0.5"></i>
+            <div>
+              <span class="font-bold text-purple-950">⚠️ 국어(언어와 매체) 과목 세특 독서기록 제출 안내: </span>
+              국어(언어와 매체) 교과목 세부능력특기사항에 기재될 독서활동 기록을 제출하세요. (공통/자율/진로 영역 독서기록은 공통 수합 시스템을 이용해 주세요.)
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-purple-600/25 transition transform active:scale-95 flex items-center justify-center gap-2"
+          >
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>국어(언어와 매체) 독서기록 작성 / 제출내역 확인</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- 2. Student Workspace (When Logged in) -->
+      <div id="student-workspace" class="hidden space-y-6">
+        <!-- Logged-in Student Header Bar -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-purple-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-white via-purple-50/30 to-indigo-50/30">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold text-sm shadow-md shadow-purple-600/20">
+              <i data-lucide="user" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="session-student-badge" class="font-black text-base sm:text-lg text-slate-900"></span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                  2026학년도 국어(언어와 매체)
+                </span>
+              </div>
+              <p id="session-student-status-text" class="text-xs text-slate-500 mt-0.5"></p>
+            </div>
+          </div>
+
+          <button
+            onclick="logoutStudent()"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 rounded-xl text-xs font-semibold transition border border-slate-200 self-start sm:self-auto"
+          >
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>학생 변경 / 로그아웃</span>
+          </button>
+        </div>
+
+        <!-- Manual Book Input & Live Instant Registration -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm relative">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <div class="p-2 rounded-xl bg-indigo-50 text-indigo-600">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="font-bold text-base sm:text-lg text-slate-900">도서 입력 (1단계 즉시 추가)</h2>
+                <p class="text-xs text-slate-500">
+                  도서명과 저자를 입력하고 <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-700 font-semibold text-[11px]">Enter</kbd>를 누르면 생기부 표준 <span class="bg-indigo-50 text-indigo-700 font-bold px-1.5 py-0.5 rounded border border-indigo-100/80">도서명(저자)</span>으로 즉시 등록됩니다.
+                </p>
+              </div>
+            </div>
+
+            <!-- Student View: Read-only API Connection Status Badge -->
+            <div id="student-api-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm self-start sm:self-auto shrink-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="student-api-status-text">카카오 도서검색 실시간 연동됨</span>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <div class="relative flex-1">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <i data-lucide="book-plus" class="w-4 h-4 text-indigo-600"></i>
+                </div>
+                <input
+                  type="text"
+                  id="manual-book-input"
+                  placeholder="예: 데미안(헤르만 헤세) 또는 사피엔스 입력 후 Enter"
+                  oninput="handleLiveSuggestions(this.value)"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault(); addManualBook();}"
+                  class="w-full pl-10 pr-4 py-3.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 font-medium focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none shadow-inner transition"
+                  autocomplete="off"
+                />
+              </div>
+
+              <button
+                onclick="addManualBook()"
+                class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-md shadow-indigo-600/20 transition transform active:scale-95 shrink-0"
+              >
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>도서 추가하기</span>
+              </button>
+            </div>
+
+            <!-- Instant Suggestion Chips -->
+            <div id="live-suggestions-container" class="hidden flex-wrap items-center gap-1.5 pt-1">
+              <span class="text-xs font-semibold text-slate-400 flex items-center gap-1 mr-1">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-500"></i> 추천 도서:
+              </span>
+              <div id="live-suggestions-list" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Registered Books List Table -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <i data-lucide="book-marked" class="w-5 h-5 text-indigo-600"></i>
+              <h2 class="font-bold text-base sm:text-lg text-slate-900">
+                등록된 독서활동 목록 (<span id="book-count-text">0</span>권)
+              </h2>
+            </div>
+
+            <!-- NEIS Copy Buttons -->
+            <div id="copy-btn-group" class="hidden items-center gap-2 flex-wrap">
+              <button
+                onclick="copyNeisText('comma')"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition"
+              >
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>NEIS 쉼표(,) 구분 복사</span>
+              </button>
+              <button
+                onclick="copyNeisText('newline')"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition"
+              >
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>줄바꿈 복사</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Table or Empty State -->
+          <div id="books-table-container">
+            <div class="py-12 text-center border-2 border-dashed border-slate-200 rounded-2xl">
+              <i data-lucide="book-marked" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+              <p class="text-sm font-semibold text-slate-700">아직 등록된 도서가 없습니다.</p>
+              <p class="text-xs text-slate-400 mt-1">위의 직접 입력창을 통해 책을 입력해 주세요.</p>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div id="submit-section" class="pt-4 flex justify-end">
+            <button
+              onclick="submitStudentRecord()"
+              class="inline-flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-600/25 transition transform active:scale-95"
+            >
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span id="submit-btn-text">생기부 독서활동기록 최종 제출하기</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== VIEW 2: TEACHER VIEW ===================== -->
+    <div id="view-teacher" class="hidden space-y-6">
+
+      <!-- Login Form (If not logged in) -->
+      <div id="teacher-login-card" class="max-w-md mx-auto my-12 bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-5 shadow-inner">
+          <i data-lucide="lock" class="w-8 h-8"></i>
+        </div>
+        <h2 class="text-xl font-bold text-slate-900 mb-1.5">교사용 관리자 로그인</h2>
+        <p class="text-xs text-slate-500 mb-6">학생들이 제출한 독서활동기록을 실시간 확인하고 관리합니다.</p>
+
+        <form onsubmit="handleAdminLogin(event)" class="space-y-4 text-left">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1">
+              <i data-lucide="key-round" class="w-3.5 h-3.5 text-slate-400"></i>
+              관리자 비밀번호
+            </label>
+            <input
+              type="password"
+              id="admin-pin-input"
+              placeholder="관리자 비밀번호를 입력하세요"
+              class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-medium focus:ring-2 focus:ring-indigo-500 outline-none text-center tracking-widest text-lg"
+            />
+          </div>
+          <div id="login-error-msg" class="hidden p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span id="login-error-text"></span>
+          </div>
+          <button
+            type="submit"
+            class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-md transition flex items-center justify-center gap-2"
+          >
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>관리자 대시보드 입장</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Teacher Dashboard (When logged in) -->
+      <div id="teacher-dashboard-content" class="hidden space-y-6">
+        <!-- Stats Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <i data-lucide="users" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500">제출 학생 수</p>
+              <div class="flex items-baseline gap-1 mt-0.5">
+                <span id="stat-total-students" class="text-2xl font-black text-slate-900">0</span>
+                <span class="text-xs font-medium text-slate-500">명</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <i data-lucide="book-open" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500">등록된 총 도서</p>
+              <div class="flex items-baseline gap-1 mt-0.5">
+                <span id="stat-total-books" class="text-2xl font-black text-slate-900">0</span>
+                <span class="text-xs font-medium text-slate-500">권</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500">도서 실존 검증률</p>
+              <div class="flex items-baseline gap-1 mt-0.5">
+                <span id="stat-verify-rate" class="text-2xl font-black text-emerald-600">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500">저자 확인 필요</p>
+              <div class="flex items-baseline gap-1 mt-0.5">
+                <span id="stat-needs-review" class="text-2xl font-black text-slate-900">0</span>
+                <span class="text-xs font-medium text-slate-500">건</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Teacher 생기부 분석 및 도서 검증 툴 -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2 pb-4 mb-4 border-b border-slate-100">
+            <div class="p-2 rounded-xl bg-indigo-50 text-indigo-600">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900">
+                교사용 생기부 파일/본문 분석 및 도서 검증 툴
+              </h3>
+              <p class="text-xs text-slate-500">
+                학생부 PDF 파일이나 세특 본문을 긁어넣으면 '~를 읽고', '도서', '책', 『...』 문맥 속 도서를 자동 추출하고 실존 여부를 검증합니다.
+              </p>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <textarea
+              id="teacher-extract-text"
+              rows="3"
+              placeholder="학생부 세특 또는 활동 본문 문장을 복사하여 여기에 붙여넣으세요. (예: 헤르만 헤세의 「데미안」을 읽고 인간의 내면적 갈등에 대해 탐구함. 또한 레이첼 카슨의 『침묵의 봄』을 통해 환경오염의 위험성을 깨달음...)"
+              class="w-full p-3.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-500 outline-none"
+            ></textarea>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <input type="file" id="teacher-file-input" accept=".pdf,.txt" class="hidden" onchange="handleTeacherFileUpload(event)" />
+                <button
+                  onclick="document.getElementById('teacher-file-input').click()"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition"
+                >
+                  <i data-lucide="file-up" class="w-3.5 h-3.5"></i>
+                  <span>PDF 파일 업로드</span>
+                </button>
+                <span id="teacher-file-name" class="text-xs text-slate-400"></span>
+              </div>
+              <button
+                onclick="analyzeTeacherText()"
+                class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition"
+              >
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>생기부 문맥 분석 & 도서 검증</span>
+              </button>
+            </div>
+
+            <!-- Extracted Results Area -->
+            <div id="teacher-extracted-results" class="hidden mt-4 pt-4 border-t border-slate-100"></div>
+          </div>
+        </div>
+
+        <!-- Google Sheet Real-time Sync Card -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <div class="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+                <i data-lucide="share-2" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-base text-slate-900">구글 스프레드시트(Google Sheets) 실시간 연동</h3>
+                <p class="text-xs text-slate-500">학생 제출 시 구글 스프레드시트에 자동으로 기록합니다.</p>
+              </div>
+            </div>
+            <button
+              onclick="openGuideModal()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition self-start sm:self-auto"
+            >
+              <i data-lucide="help-circle" class="w-4 h-4"></i>
+              <span>10초 연동 가이드 보기</span>
+            </button>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">구글 Apps Script 웹앱 (Webhook) URL</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="url"
+                  id="sheet-webhook-url"
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                  class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none"
+                />
+                <div class="flex items-center gap-2">
+                  <button onclick="saveSheetSettings()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs sm:text-sm font-semibold transition">
+                    설정 저장
+                  </button>
+                  <button onclick="triggerSheetSync()" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    <span>지금 즉시 동기화</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="power" class="w-4 h-4 text-emerald-600"></i>
+                <div>
+                  <p class="text-xs font-bold text-slate-800">학생 제출 시 실시간 자동 동기화</p>
+                  <p class="text-[11px] text-slate-500">학생이 최종 제출할 때마다 구글 시트에 자동으로 행을 추가합니다.</p>
+                </div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="sheet-auto-sync" onchange="toggleAutoSync(this.checked)" class="sr-only peer" />
+                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kakao Book Search API Management Card (Teacher Only) -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+              <div class="p-2 rounded-xl bg-amber-50 text-amber-600">
+                <i data-lucide="key" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-base sm:text-lg text-slate-900">카카오 도서 검색 API 설정 (관리자 전용)</h3>
+                <p class="text-xs text-slate-500">학생들에게 제공되는 실시간 다음(Daum) 도서 검색 REST API 키를 관리합니다.</p>
+              </div>
+            </div>
+            <button
+              onclick="openKakaoModal()"
+              class="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-xs sm:text-sm font-semibold transition shadow-sm self-start sm:self-auto"
+            >
+              <i data-lucide="settings" class="w-4 h-4 text-amber-600"></i>
+              <span>API 키 설정 / 변경</span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <div id="teacher-kakao-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+              <div>
+                <p class="text-xs font-bold text-slate-800" id="teacher-kakao-status-title">카카오 도서 검색 API 정상 연동 중</p>
+                <p class="text-[11px] text-slate-500">모든 학생이 별도 설정 없이 국내 출판 도서를 실시간 검색할 수 있습니다.</p>
+              </div>
+            </div>
+            <span id="teacher-kakao-badge" class="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg">연동 활성화</span>
+          </div>
+        </div>
+
+        <!-- Student Submissions Table -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+              <div class="p-2 rounded-xl bg-indigo-50 text-indigo-600">
+                <i data-lucide="filter" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-base sm:text-lg text-slate-900">
+                  국어(언어와 매체) 세특 독서기록 제출 현황 (<span id="table-student-count">0</span>명)
+                </h3>
+                <p class="text-xs text-slate-500">국어(언어와 매체) NEIS 과목별 세부능력특기사항 원클릭 복사 및 엑셀 다운로드가 가능합니다.</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                <span>엑셀 다운로드 (.xlsx)</span>
+              </button>
+              <button onclick="renderTeacherDashboard()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs sm:text-sm font-semibold transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>새로고침</span>
+              </button>
+              <button onclick="clearAllSubmissions()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs sm:text-sm font-semibold transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>목록 비우기 (초기화)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Table Container -->
+          <div id="teacher-table-container" class="mt-4 overflow-x-auto"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================== TOAST NOTIFICATION ===================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4"></div>
+
+  <!-- ===================== GUIDE MODAL ===================== -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+        <h3 class="font-bold text-lg text-slate-900">구글 스프레드시트 10초 초간편 연동 가이드</h3>
+        <button onclick="closeGuideModal()" class="text-slate-400 hover:text-slate-600 p-1.5">✕</button>
+      </div>
+
+      <div class="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <ol class="list-decimal pl-5 space-y-2.5 text-slate-800 font-medium">
+          <li>구글 스프레드시트 상단 메뉴에서 <b>[확장 프로그램] → [Apps Script]</b>를 클릭합니다.</li>
+          <li>
+            기존 코드를 지우고 아래 코드를 붙여넣습니다:
+            <div class="mt-2 relative">
+              <button onclick="copyAppsScriptCode()" class="absolute right-2 top-2 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition">
+                스크립트 코드 복사
+              </button>
+              <pre id="apps-script-code" class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] overflow-x-auto max-h-48">
+function doGet(e) {
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok", message: "생기부 독서기록 동기화 서버가 정상 작동 중입니다." }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var payload = JSON.parse(e.postData.contents);
+    var action = payload.action;
+    var records = payload.records || [];
+
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(["학년도", "학년", "반", "번호", "이름", "생기부 기재 규격 텍스트 (NEIS용)", "도서 수", "도서 상세 목록", "검증 상태", "제출일시", "교사 메모"]);
+      sheet.getRange(1, 1, 1, 11).setBackground("#4F46E5").setFontColor("#FFFFFF").setFontWeight("bold");
+    }
+
+    if (action === "sync_all") {
+      sheet.clearContents();
+      sheet.appendRow(["학년도", "학년", "반", "번호", "이름", "생기부 기재 규격 텍스트 (NEIS용)", "도서 수", "도서 상세 목록", "검증 상태", "제출일시", "교사 메모"]);
+      sheet.getRange(1, 1, 1, 11).setBackground("#4F46E5").setFontColor("#FFFFFF").setFontWeight("bold");
+
+      records.forEach(function(r) {
+        var neisText = (r.books || []).map(function(b) { return b.formattedString; }).join(", ");
+        var detailText = (r.books || []).map(function(b, idx) { return (idx + 1) + ". " + b.formattedString; }).join("\n");
+        sheet.appendRow([r.academicYear, r.studentGrade + "학년", r.studentClass + "반", r.studentNumber + "번", r.studentName, neisText, (r.books || []).length, detailText, r.status === "verified" ? "검증 완료" : "확인 필요", new Date(r.submittedAt).toLocaleString("ko-KR"), r.teacherComment || ""]);
+      });
+    } else if (action === "append_one") {
+      var r = payload.record;
+      var neisText = (r.books || []).map(function(b) { return b.formattedString; }).join(", ");
+      var detailText = (r.books || []).map(function(b, idx) { return (idx + 1) + ". " + b.formattedString; }).join("\n");
+      sheet.appendRow([r.academicYear, r.studentGrade + "학년", r.studentClass + "반", r.studentNumber + "번", r.studentName, neisText, (r.books || []).length, detailText, r.status === "verified" ? "검증 완료" : "확인 필요", new Date(r.submittedAt).toLocaleString("ko-KR"), r.teacherComment || ""]);
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ status: "success" })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// 최초 1회 권한 승인을 위한 테스트 함수
+function testPermission() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  Logger.log("스프레드시트 정상 연결 확인: " + sheet.getName());
+}</pre>
+            </div>
+          </li>
+          <li>우측 상단 <b>[배포] → [새 배포] → [웹 앱]</b> 선택</li>
+          <li>액세스 권한을 반드시 <b>[모든 사용자 (Anyone)]</b>로 설정 후 [배포] 클릭</li>
+          <li>생성된 웹 앱 URL을 복사하여 연동 설정창에 붙여넣으세요!</li>
+        </ol>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-slate-100 flex justify-end">
+        <button onclick="closeGuideModal()" class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-xs sm:text-sm font-semibold">확인 완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kakao Book Search API Key Settings Modal -->
+  <div id="modal-kakao" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-base">
+            <i data-lucide="key" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base sm:text-lg text-slate-900">카카오 도서 검색 API 설정</h3>
+            <p class="text-xs text-slate-500">다음(Daum) 도서 검색 데이터베이스를 실시간 연동합니다.</p>
+          </div>
+        </div>
+        <button onclick="closeKakaoModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+        <div class="p-4 bg-amber-50/80 border border-amber-200/80 rounded-2xl">
+          <span class="font-bold text-amber-950 block mb-1">🔑 카카오 REST API 키 발급 방법 (1분 무료):</span>
+          <ol class="list-decimal list-inside space-y-1 text-xs text-amber-900">
+            <li><a href="https://developers.kakao.com" target="_blank" class="font-bold text-indigo-600 underline">카카오 디벨로퍼스</a> 접속 및 로그인</li>
+            <li><b>[내 애플리케이션] → [애플리케이션 추가하기]</b> 클릭 (앱 이름: 생기부도서검색 등)</li>
+            <li>생성된 앱의 <b>[앱 키]</b> 메뉴에서 <b>[REST API 키]</b>를 복사하여 아래에 붙여넣기</li>
+          </ol>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">카카오 REST API 키</label>
+          <div class="relative">
+            <input
+              type="text"
+              id="kakao-rest-key-input"
+              placeholder="예: 3a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p"
+              class="w-full pl-3.5 pr-20 py-3 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-900 focus:ring-2 focus:ring-amber-500 outline-none"
+            />
+            <button
+              type="button"
+              onclick="testKakaoApiKey()"
+              class="absolute right-2 top-2 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-semibold shadow-sm transition"
+            >
+              연동 테스트
+            </button>
+          </div>
+          <div id="kakao-test-status" class="hidden mt-2 text-xs font-semibold"></div>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onclick="removeKakaoApiKey()"
+          class="px-4 py-2.5 bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 rounded-xl text-xs font-semibold transition"
+        >
+          키 삭제 (초기화)
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeKakaoModal()" class="px-4 py-2.5 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-xl text-xs font-semibold transition">닫기</button>
+          <button onclick="saveKakaoApiKey()" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-semibold transition shadow-md shadow-amber-600/20">저장하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== JAVASCRIPT LOGIC ===================== -->
+  <script>
+    // 💡 [배포 설정] 모든 학생에게 카카오 도서 검색을 자동 제공하려면 아래 따옴표 안에 발급받은 REST API 키를 넣어두세요.
+    // (여기에 키를 넣어두고 파일을 올리면, 학생들은 로그인/접속만 해도 전원 실시간 카카오 도서 검색이 자동 작동합니다.)
+    const DEFAULT_KAKAO_REST_API_KEY = "24597542f919744e5b2192d0379c273d";
+
+    // Curated high-frequency Korean books database for accurate matching (150+ books)
+    const CURATED_BOOKS = [
+      // 한국 문학 (고전 & 현대)
+      { title: '하늘과 바람과 별과 시', author: '윤동주', publisher: '정음사' },
+      { title: '서시', author: '윤동주', publisher: '정음사' },
+      { title: '진달래꽃', author: '김소월', publisher: '매문사' },
+      { title: '백범일지', author: '김구', publisher: '돌베개' },
+      { title: '목민심서', author: '정약용', publisher: '창비' },
+      { title: '자산어보', author: '정약전', publisher: '서해문집' },
+      { title: '구운몽', author: '김만중', publisher: '민음사' },
+      { title: '홍길동전', author: '허균', publisher: '민음사' },
+      { title: '춘향전', author: '작자 미상', publisher: '민음사' },
+      { title: '심청전', author: '작자 미상', publisher: '민음사' },
+      { title: '운수 좋은 날', author: '현진건', publisher: '민음사' },
+      { title: '날개', author: '이상', publisher: '민음사' },
+      { title: '메밀꽃 필 무렵', author: '이효석', publisher: '민음사' },
+      { title: '동백꽃', author: '김유정', publisher: '민음사' },
+      { title: '봄봄', author: '김유정', publisher: '민음사' },
+      { title: '삼대', author: '염상섭', publisher: '민음사' },
+      { title: '소나기', author: '황순원', publisher: '다림' },
+      { title: '카인의 후예', author: '황순원', publisher: '문학과지성사' },
+      { title: '학', author: '황순원', publisher: '다림' },
+      { title: '난장이가 쏘아올린 작은 공', author: '조세희', publisher: '이성과힘' },
+      { title: '광장', author: '최인훈', publisher: '문학과지성사' },
+      { title: '구운몽', author: '최인훈', publisher: '문학과지성사' },
+      { title: '삼국지', author: '이문열', publisher: '민음사' },
+      { title: '우리들의 일그러진 영웅', author: '이문열', publisher: '다은' },
+      { title: '사람의 아들', author: '이문열', publisher: '민음사' },
+      { title: '토지', author: '박경리', publisher: '다산책방' },
+      { title: '김약국의 딸들', author: '박경리', publisher: '마로니에북스' },
+      { title: '태백산맥', author: '조정래', publisher: '해냄' },
+      { title: '아리랑', author: '조정래', publisher: '해냄' },
+      { title: '한강', author: '조정래', publisher: '해냄' },
+      { title: '정글만리', author: '조정래', publisher: '해냄' },
+      { title: '칼의 노래', author: '김훈', publisher: '문학동네' },
+      { title: '남한산성', author: '김훈', publisher: '학고재' },
+      { title: '하얼빈', author: '김훈', publisher: '문학동네' },
+      { title: '그 많던 싱아는 누가 다 먹었을까', author: '박완서', publisher: '웅진지식하우스' },
+      { title: '엄마의 말뚝', author: '박완서', publisher: '세계사' },
+      { title: '자전거 도둑', author: '박완서', publisher: '다림' },
+      { title: '채식주의자', author: '한강', publisher: '창비' },
+      { title: '소년이 온다', author: '한강', publisher: '창비' },
+      { title: '작별하지 않는다', author: '한강', publisher: '문학동네' },
+      { title: '흰', author: '한강', publisher: '문학동네' },
+      { title: '아몬드', author: '손원평', publisher: '창비' },
+      { title: '불편한 편의점', author: '김호연', publisher: '나무옆의자' },
+      { title: '불편한 편의점 2', author: '김호연', publisher: '나무옆의자' },
+      { title: '달러구트 꿈 백화점', author: '이미예', publisher: '팩토리나인' },
+      { title: '달러구트 꿈 백화점 2', author: '이미예', publisher: '팩토리나인' },
+      { title: '세계를 건너 너에게 갈게', author: '이꽃님', publisher: '문학동네' },
+      { title: '쇼코의 미소', author: '최은영', publisher: '문학동네' },
+      { title: '내게 무해한 사람', author: '최은영', publisher: '문학동네' },
+      { title: '밝은 밤', author: '최은영', publisher: '문학동네' },
+      { title: '우리가 빛의 속도로 갈 수 없다면', author: '김초엽', publisher: '허블' },
+      { title: '지구 끝의 온실', author: '김초엽', publisher: '자이언트북스' },
+      { title: '방금 떠나온 세계', author: '김초엽', publisher: '한겨레출판' },
+      { title: '시선으로부터,', author: '정세랑', publisher: '문학동네' },
+      { title: '보건교사 안은영', author: '정세랑', publisher: '민음사' },
+      { title: '피프티 피플', author: '정세랑', publisher: '창비' },
+      { title: '완득이', author: '김려령', publisher: '창비' },
+      { title: '우아한 거짓말', author: '김려령', publisher: '창비' },
+      { title: '위저드 베이커리', author: '구병모', publisher: '창비' },
+      { title: '파과', author: '구병모', publisher: '위즈덤하우스' },
+      { title: '아가미', author: '구병모', publisher: '위즈덤하우스' },
+
+      // 세계 문학
+      { title: '데미안', author: '헤르만 헤세', publisher: '민음사' },
+      { title: '수레바퀴 아래서', author: '헤르만 헤세', publisher: '민음사' },
+      { title: '싯다르타', author: '헤르만 헤세', publisher: '민음사' },
+      { title: '유리알 유희', author: '헤르만 헤세', publisher: '민음사' },
+      { title: '이방인', author: '알베르 카뮈', publisher: '민음사' },
+      { title: '페스트', author: '알베르 카뮈', publisher: '민음사' },
+      { title: '시지프 신화', author: '알베르 카뮈', publisher: '민음사' },
+      { title: '1984', author: '조지 오웰', publisher: '민음사' },
+      { title: '동물농장', author: '조지 오웰', publisher: '민음사' },
+      { title: '멋진 신세계', author: '올더스 헉슬리', publisher: '문예출판사' },
+      { title: '파리대왕', author: '윌리엄 골딩', publisher: '민음사' },
+      { title: '호밀밭의 파수꾼', author: 'J.D. 샐린저', publisher: '민음사' },
+      { title: '죄와 벌', author: '표도르 도스토옙스키', publisher: '열린책들' },
+      { title: '카라마조프 가의 형제들', author: '표도르 도스토옙스키', publisher: '민음사' },
+      { title: '지하로부터의 수기', author: '표도르 도스토옙스키', publisher: '열린책들' },
+      { title: '변신', author: '프란츠 카프카', publisher: '민음사' },
+      { title: '소송', author: '프란츠 카프카', publisher: '민음사' },
+      { title: '성', author: '프란츠 카프카', publisher: '민음사' },
+      { title: '어린 왕자', author: '앙투안 드 생텍쥐페리', publisher: '문학동네' },
+      { title: '야간비행', author: '앙투안 드 생텍쥐페리', publisher: '민음사' },
+      { title: '인간의 대지', author: '앙투안 드 생텍쥐페리', publisher: '문학동네' },
+      { title: '노인과 바다', author: '어니스트 헤밍웨이', publisher: '민음사' },
+      { title: '무기여 잘 있거라', author: '어니스트 헤밍웨이', publisher: '민음사' },
+      { title: '위대한 개츠비', author: 'F. 스콧 피츠제럴드', publisher: '민음사' },
+      { title: '연금술사', author: '파울로 코엘료', publisher: '문학동네' },
+      { title: '베로니카, 죽기로 결심하다', author: '파울로 코엘료', publisher: '문학동네' },
+      { title: '참을 수 없는 존재의 가벼움', author: '밀란 쿤데라', publisher: '민음사' },
+      { title: '농담', author: '밀란 쿤데라', publisher: '민음사' },
+      { title: '눈먼 자들의 도시', author: '주제 사라마구', publisher: '해냄' },
+      { title: '눈뜬 자들의 도시', author: '주제 사라마구', publisher: '해냄' },
+      { title: '인간 실격', author: '다자이 오사무', publisher: '민음사' },
+      { title: '상실의 시대', author: '무라카미 하루키', publisher: '문학사상' },
+      { title: '해변의 카프카', author: '무라카미 하루키', publisher: '문학사상' },
+      { title: '1Q84', author: '무라카미 하루키', publisher: '문학동네' },
+      { title: '모모', author: '미하엘 엔데', publisher: '비룡소' },
+      { title: '끝없는 이야기', author: '미하엘 엔데', publisher: '비룡소' },
+      { title: '그리스인 조르바', author: '니코스 카잔차키스', publisher: '열린책들' },
+      { title: '파우스트', author: '요한 볼프강 폰 괴테', publisher: '민음사' },
+      { title: '젊은 베르테르의 슬픔', author: '요한 볼프강 폰 괴테', publisher: '민음사' },
+      { title: '앵무새 죽이기', author: '하퍼 리', publisher: '열린책들' },
+      { title: '달과 6펜스', author: '서머싯 몸', publisher: '민음사' },
+      { title: '인간의 굴레에서', author: '서머싯 몸', publisher: '민음사' },
+      { title: '오만과 편견', author: '제인 오스틴', publisher: '민음사' },
+      { title: '제인 에어', author: '샬럿 브론테', publisher: '민음사' },
+      { title: '폭풍의 언덕', author: '에밀리 브론테', publisher: '민음사' },
+      { title: '프랑켄슈타인', author: '메리 셸리', publisher: '문학동네' },
+      { title: '돈키호테', author: '미겔 데 세르반테스', publisher: '열린책들' },
+      { title: '이반 데니소비치의 하루', author: '알렉산드르 솔제니친', publisher: '민음사' },
+      { title: '클라라와 태양', author: '가즈오 이시구로', publisher: '민음사' },
+      { title: '나를 보내지 마', author: '가즈오 이시구로', publisher: '민음사' },
+      { title: '남아있는 나날', author: '가즈오 이시구로', publisher: '민음사' },
+      { title: '이처럼 사소한 것들', author: '클레어 키건', publisher: '다산책방' },
+      { title: '맡겨진 소녀', author: '클레어 키건', publisher: '다산책방' },
+
+      // 인문 / 철학 / 역사
+      { title: '사피엔스', author: '유발 하라리', publisher: '김영사' },
+      { title: '호모 데우스', author: '유발 하라리', publisher: '김영사' },
+      { title: '21세기를 위한 21가지 제언', author: '유발 하라리', publisher: '김영사' },
+      { title: '넥서스', author: '유발 하라리', publisher: '김영사' },
+      { title: '총, 균, 쇠', author: '재레드 다이아몬드', publisher: '문학사상' },
+      { title: '문명의 붕괴', author: '재레드 다이아몬드', publisher: '김영사' },
+      { title: '대변동', author: '재레드 다이아몬드', publisher: '김영사' },
+      { title: '어제까지의 세계', author: '재레드 다이아몬드', publisher: '김영사' },
+      { title: '정의란 무엇인가', author: '마이클 샌델', publisher: '와이즈베리' },
+      { title: '돈으로 살 수 없는 것들', author: '마이클 샌델', publisher: '와이즈베리' },
+      { title: '공정하다는 착각', author: '마이클 샌델', publisher: '와이즈베리' },
+      { title: '완벽에 대한 반론', author: '마이클 샌델', publisher: '와이즈베리' },
+      { title: '국가', author: '플라톤', publisher: '서광사' },
+      { title: '소크라테스의 변명', author: '플라톤', publisher: '문예출판사' },
+      { title: '향연', author: '플라톤', publisher: '숲' },
+      { title: '니코마코스 윤리학', author: '아리스토텔레스', publisher: '숲' },
+      { title: '정치학', author: '아리스토텔레스', publisher: '숲' },
+      { title: '군주론', author: '니콜로 마키아벨리', publisher: '까치' },
+      { title: '자유론', author: '존 스튜어트 밀', publisher: '책세상' },
+      { title: '공리주의', author: '존 스튜어트 밀', publisher: '책세상' },
+      { title: '소유냐 삶이냐', author: '에리히 프롬', publisher: '홍신문화사' },
+      { title: '사랑의 기술', author: '에리히 프롬', publisher: '문예출판사' },
+      { title: '자유로부터의 도피', author: '에리히 프롬', publisher: '휴머니스트' },
+      { title: '도덕경', author: '노자', publisher: '을유문화사' },
+      { title: '장자', author: '장자', publisher: '을유문화사' },
+      { title: '논어', author: '공자', publisher: '홍익출판사' },
+      { title: '맹자', author: '맹자', publisher: '홍익출판사' },
+      { title: '지적 대화를 위한 넓고 얕은 지식 1', author: '채사장', publisher: '웨일북' },
+      { title: '지적 대화를 위한 넓고 얕은 지식 2', author: '채사장', publisher: '웨일북' },
+      { title: '지적 대화를 위한 넓고 얕은 지식 제로', author: '채사장', publisher: '웨일북' },
+      { title: '열여덟을 위한 논어', author: '채사장', publisher: '웨일북' },
+      { title: '역사의 쓸모', author: '최태성', publisher: '다산초당' },
+      { title: '최소한의 한국사', author: '최태성', publisher: '프런트페이지' },
+      { title: '최소한의 세계사', author: '장동호', publisher: '프런트페이지' },
+      { title: '역사란 무엇인가', author: 'E.H. 카', publisher: '까치' },
+      { title: '사기열전', author: '사마천', publisher: '민음사' },
+      { title: '에루살렘의 아이히만', author: '한나 아렌트', publisher: '한길사' },
+      { title: '인간의 조건', author: '한나 아렌트', publisher: '한길사' },
+      { title: '감시와 처벌', author: '미셸 푸코', publisher: '나남' },
+      { title: '광기의 역사', author: '미셸 푸코', publisher: '나남' },
+      { title: '국부론', author: '애덤 스미스', publisher: '비봉출판사' },
+      { title: '도덕감정론', author: '애덤 스미스', publisher: '비봉출판사' },
+      { title: '사회계약론', author: '장 자크 루소', publisher: '책세상' },
+      { title: '에밀', author: '장 자크 루소', publisher: '돋을새김' },
+
+      // 과학 / 수학 / 기술 / 사회과학
+      { title: '이기적 유전자', author: '리처드 도킨스', publisher: '을유문화사' },
+      { title: '만들어진 신', author: '리처드 도킨스', publisher: '김영사' },
+      { title: '눈먼 시계공', author: '리처드 도킨스', publisher: '사이언스북스' },
+      { title: '확장된 표현형', author: '리처드 도킨스', publisher: '을유문화사' },
+      { title: '침묵의 봄', author: '레이첼 카슨', publisher: '에코리브르' },
+      { title: '코스모스', author: '칼 세이건', publisher: '사이언스북스' },
+      { title: '창백한 푸른 점', author: '칼 세이건', publisher: '사이언스북스' },
+      { title: '콘택트', author: '칼 세이건', publisher: '사이언스북스' },
+      { title: '부분과 전체', author: '베르너 하이젠베르크', publisher: '지식산업사' },
+      { title: '물고기는 존재하지 않는다', author: '룰루 밀러', publisher: '곰출판' },
+      { title: '다정한 것이 살아남는다', author: '브라이언 헤어', publisher: '디플롯' },
+      { title: '엔트로피', author: '제레미 리프킨', publisher: '세종연구원' },
+      { title: '수소 혁명', author: '제레미 리프킨', publisher: '민음사' },
+      { title: '3차 산업혁명', author: '제레미 리프킨', publisher: '민음사' },
+      { title: '한계비용 제로 사회', author: '제레미 리프킨', publisher: '민음사' },
+      { title: '회복력 시대', author: '제레미 리프킨', publisher: '민음사' },
+      { title: '생각에 관한 생각', author: '대니얼 카너먼', publisher: '김영사' },
+      { title: '넛지', author: '리처드 탈러', publisher: '리더스북' },
+      { title: '팩트풀니스', author: '한스 로슬링', publisher: '김영사' },
+      { title: '지리의 힘', author: '팀 마샬', publisher: '사이' },
+      { title: '지리의 힘 2', author: '팀 마샬', publisher: '사이' },
+      { title: '왜 세계의 절반은 굶주리는가', author: '장 지글러', publisher: '갈라파고스' },
+      { title: '탐욕의 시대', author: '장 지글러', publisher: '갈라파고스' },
+      { title: '클라우스 슈밥의 제4차 산업혁명', author: '클라우스 슈밥', publisher: '메가스터디' },
+      { title: '아주 작은 습관의 힘', author: '제임스 클리어', publisher: '비즈니스북스' },
+      { title: '정재승의 과학콘서트', author: '정재승', publisher: '어크로스' },
+      { title: '열두 발자국', author: '정재승', publisher: '어크로스' },
+      { title: '김상욱의 양자 공부', author: '김상욱', publisher: '사이언스북스' },
+      { title: '떨리는 바늘', author: '김상욱', publisher: '동아시아' },
+      { title: '울림과 떨림', author: '김상욱', publisher: '동아시아' },
+      { title: '뉴턴의 아틀리에', author: '김상욱, 유지원', publisher: '민음사' },
+      { title: '수학의 정석', author: '홍성대', publisher: '성지출판' },
+      { title: '수학이 필요한 순간', author: '김민형', publisher: '인플루엔셜' },
+      { title: '다시, 수학이 필요한 순간', author: '김민형', publisher: '인플루엔셜' },
+      { title: '이상한 수학책', author: '벤 올린', publisher: '북라이프' },
+      { title: '틀리지 않는 법', author: '조던 엘렌버그', publisher: '열린책들' },
+      { title: '페르마의 마지막 정리', author: '사이먼 싱', publisher: '영림카디널' },
+      { title: '이중나선', author: '제임스 왓슨', publisher: '궁리' },
+      { title: '생명이란 무엇인가', author: '에르빈 슈뢰딩거', publisher: '한울' },
+      { title: '핀치의 부리', author: '조너선 바이너', publisher: '살림출판사' },
+      { title: '도시는 무엇으로 사는가', author: '유현준', publisher: '을유문화사' },
+      { title: '어디서 살 것인가', author: '유현준', publisher: '을유문화사' },
+      { title: '공간의 미래', author: '유현준', publisher: '을유문화사' },
+      { title: '미학 오디세이 1', author: '진중권', publisher: '휴머니스트' },
+      { title: '미학 오디세이 2', author: '진중권', publisher: '휴머니스트' },
+      { title: '미학 오디세이 3', author: '진중권', publisher: '휴머니스트' },
+      { title: '서양미술사', author: 'E.H. 곰브리치', publisher: '열화당' },
+      { title: '곰브리치 세계사', author: 'E.H. 곰브리치', publisher: '비봉출판사' }
+    ];
+
+    // Local State
+    let currentStudent = null;
+    let studentBooks = [];
+    let isAdminLoggedIn = false;
+    let debounceTimer = null;
+    let currentVerification = null;
+
+    // Initialize Local Storage DB (Subject Isolated for 국어(언어와 매체))
+    function getStoredSubmissions() {
+      const data = localStorage.getItem('book_record_submissions_korean_media');
+      if (!data) {
+        return [];
+      }
+      try {
+        return JSON.parse(data);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveSubmissions(list) {
+      localStorage.setItem('book_record_submissions_korean_media', JSON.stringify(list));
+    }
+
+    // Tab switcher
+    function switchTab(tab) {
+      const viewStudent = document.getElementById('view-student');
+      const viewTeacher = document.getElementById('view-teacher');
+      const btnStudent = document.getElementById('tab-btn-student');
+      const btnTeacher = document.getElementById('tab-btn-teacher');
+      const btnLogout = document.getElementById('btn-logout');
+
+      if (tab === 'student') {
+        viewStudent.classList.remove('hidden');
+        viewTeacher.classList.add('hidden');
+        btnStudent.className = 'flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm';
+        btnTeacher.className = 'flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900';
+        btnLogout.classList.add('hidden');
+      } else {
+        viewStudent.classList.add('hidden');
+        viewTeacher.classList.remove('hidden');
+        btnTeacher.className = 'flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow-sm';
+        btnStudent.className = 'flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900';
+        if (isAdminLoggedIn) {
+          btnLogout.classList.remove('hidden');
+          renderTeacherDashboard();
+        }
+      }
+      lucide.createIcons();
+    }
+
+    // Clean String Helpers
+    function cleanTitle(t) {
+      return (t || '').replace(/[「」『』‘'""<>]/g, '').trim();
+    }
+    function cleanAuthor(a) {
+      return (a || '').replace(/\s*(?:지음|글|그림|저|역|옮김|편저|엮음)\b/g, '').trim();
+    }
+
+    // Kakao Book Search API (Daum Search REST API)
+    async function searchKakaoBook(query) {
+      const key = (localStorage.getItem('kakao_rest_api_key') || (typeof DEFAULT_KAKAO_REST_API_KEY !== 'undefined' ? DEFAULT_KAKAO_REST_API_KEY : '') || '').trim();
+      if (!key) return null;
+      try {
+        const res = await fetch(`https://dapi.kakao.com/v3/search/book?query=${encodeURIComponent(query)}&size=5&sort=accuracy`, {
+          headers: {
+            'Authorization': `KakaoAK ${key}`
+          }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.documents && data.documents.length > 0) {
+            const doc = data.documents[0];
+            const cleanT = cleanTitle(doc.title);
+            const cleanA = cleanAuthor((doc.authors || []).join(', ') || (doc.translators || []).join(', ') || '저자 미상');
+            return {
+              title: cleanT,
+              author: cleanA,
+              publisher: doc.publisher || '',
+              thumbnail: doc.thumbnail || '',
+              formattedString: `${cleanT}(${cleanA})`,
+              status: 'verified',
+              documents: data.documents
+            };
+          }
+        }
+      } catch (e) {
+        console.warn('Kakao Book search failed:', e);
+      }
+      return null;
+    }
+
+    // Kakao Modal & Key Management
+    function openKakaoModal() {
+      const modal = document.getElementById('modal-kakao');
+      const input = document.getElementById('kakao-rest-key-input');
+      const status = document.getElementById('kakao-test-status');
+      input.value = localStorage.getItem('kakao_rest_api_key') || (typeof DEFAULT_KAKAO_REST_API_KEY !== 'undefined' ? DEFAULT_KAKAO_REST_API_KEY : '') || '';
+      status.classList.add('hidden');
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeKakaoModal() {
+      document.getElementById('modal-kakao').classList.add('hidden');
+    }
+
+    function updateKakaoKeyBadge() {
+      const key = (localStorage.getItem('kakao_rest_api_key') || (typeof DEFAULT_KAKAO_REST_API_KEY !== 'undefined' ? DEFAULT_KAKAO_REST_API_KEY : '') || '').trim();
+
+      // 1. Update Student live badge (Read-only status)
+      const studentBadge = document.getElementById('student-api-status-badge');
+      if (studentBadge) {
+        if (key) {
+          studentBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm self-start sm:self-auto shrink-0';
+          studentBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>카카오 도서검색 실시간 연동됨</span>';
+        } else {
+          studentBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-50 text-slate-600 border border-slate-200 shadow-sm self-start sm:self-auto shrink-0';
+          studentBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span><span>기본 도서검색 모드</span>';
+        }
+      }
+
+      // 2. Update Teacher Dashboard status
+      const teacherDot = document.getElementById('teacher-kakao-status-dot');
+      const teacherTitle = document.getElementById('teacher-kakao-status-title');
+      const teacherBadge = document.getElementById('teacher-kakao-badge');
+      if (teacherTitle && teacherBadge) {
+        if (key) {
+          if (teacherDot) teacherDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+          teacherTitle.innerText = '카카오 도서 검색 API 정상 연동 중';
+          teacherBadge.className = 'px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg';
+          teacherBadge.innerText = '연동 활성화';
+        } else {
+          if (teacherDot) teacherDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+          teacherTitle.innerText = '카카오 도서 검색 API 키 미등록 (기본 내장 DB 모드)';
+          teacherBadge.className = 'px-3 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-lg';
+          teacherBadge.innerText = '키 미설정';
+        }
+      }
+      lucide.createIcons();
+    }
+
+    async function testKakaoApiKey() {
+      const input = document.getElementById('kakao-rest-key-input');
+      const status = document.getElementById('kakao-test-status');
+      const key = (input.value || '').trim();
+
+      if (!key) {
+        status.className = 'mt-2 text-xs font-semibold text-rose-600';
+        status.innerText = '❌ API 키를 입력해 주세요.';
+        status.classList.remove('hidden');
+        return;
+      }
+
+      status.className = 'mt-2 text-xs font-semibold text-slate-500 flex items-center gap-1';
+      status.innerHTML = '<i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> 카카오 서버 연결 확인 중...';
+      status.classList.remove('hidden');
+      lucide.createIcons();
+
+      try {
+        const res = await fetch(`https://dapi.kakao.com/v3/search/book?query=${encodeURIComponent('데미안')}&size=1`, {
+          headers: { 'Authorization': `KakaoAK ${key}` }
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data.documents && data.documents.length > 0) {
+            const first = data.documents[0];
+            status.className = 'mt-2 text-xs font-semibold text-emerald-700 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200';
+            status.innerHTML = `✅ <b>연동 성공!</b> 정상 작동합니다.<br/>테스트 검색 결과: <i>${first.title} (${first.authors.join(', ')})</i>`;
+          } else {
+            status.className = 'mt-2 text-xs font-semibold text-emerald-700 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200';
+            status.innerText = '✅ 연동 성공! (API 키가 유효합니다)';
+          }
+        } else {
+          status.className = 'mt-2 text-xs font-semibold text-rose-700 bg-rose-50 p-2.5 rounded-xl border border-rose-200';
+          status.innerText = `❌ 인증 실패 (${res.status}): 올바른 카카오 REST API 키인지 확인해 주세요.`;
+        }
+      } catch (err) {
+        status.className = 'mt-2 text-xs font-semibold text-rose-700 bg-rose-50 p-2.5 rounded-xl border border-rose-200';
+        status.innerText = '❌ 연결 오류: ' + err.message;
+      }
+      lucide.createIcons();
+    }
+
+    function saveKakaoApiKey() {
+      const input = document.getElementById('kakao-rest-key-input');
+      const key = (input.value || '').trim();
+      if (key) {
+        localStorage.setItem('kakao_rest_api_key', key);
+        showToast('카카오 도서 검색 API 키가 저장되었습니다!', 'success');
+      } else {
+        localStorage.removeItem('kakao_rest_api_key');
+        showToast('카카오 API 키가 제거되었습니다.', 'info');
+      }
+      updateKakaoKeyBadge();
+      closeKakaoModal();
+    }
+
+    function removeKakaoApiKey() {
+      localStorage.removeItem('kakao_rest_api_key');
+      document.getElementById('kakao-rest-key-input').value = '';
+      document.getElementById('kakao-test-status').classList.add('hidden');
+      updateKakaoKeyBadge();
+      showToast('카카오 API 키가 삭제되었습니다.', 'info');
+    }
+
+    // Real-time Book Verification Algorithm
+    async function verifyBook(input) {
+      const trimmed = (input || '').trim();
+      if (!trimmed) return null;
+
+      let rawTitle = trimmed;
+      let rawAuthor = '';
+      let isExplicitAuthor = false;
+
+      const match = trimmed.match(/^([^\(\)]+?)\s*\(\s*([^\(\)]+?)\s*\)$/);
+      if (match) {
+        rawTitle = cleanTitle(match[1]);
+        rawAuthor = cleanAuthor(match[2]);
+        isExplicitAuthor = true;
+      } else {
+        const dashMatch = trimmed.match(/^([^\-\/\:\[\]]+?)\s*[\-\/\:]\s*([^\-\/\:\[\]]+)$/);
+        if (dashMatch) {
+          rawTitle = cleanTitle(dashMatch[1]);
+          rawAuthor = cleanAuthor(dashMatch[2]);
+          isExplicitAuthor = true;
+        }
+      }
+
+      const cleanT = rawTitle.replace(/\s+/g, '');
+
+      // 1. Exact Curated Check
+      const curated = CURATED_BOOKS.find(b => b.title.replace(/\s+/g, '') === cleanT);
+      if (curated) {
+        if (isExplicitAuthor && rawAuthor) {
+          const cleanA = rawAuthor.replace(/\s+/g, '');
+          const cleanCuratedA = curated.author.replace(/\s+/g, '');
+          const isAuthorMismatch = cleanCuratedA !== cleanA && !curated.author.includes(rawAuthor) && !rawAuthor.includes(curated.author);
+          return {
+            title: rawTitle,
+            author: rawAuthor,
+            correctAuthor: curated.author,
+            formattedString: `${rawTitle}(${rawAuthor})`,
+            status: isAuthorMismatch ? 'author_mismatch' : 'verified',
+            publisher: curated.publisher
+          };
+        } else {
+          return {
+            title: curated.title,
+            author: curated.author,
+            correctAuthor: curated.author,
+            formattedString: `${curated.title}(${curated.author})`,
+            status: 'verified',
+            publisher: curated.publisher
+          };
+        }
+      }
+
+      // 2. If user already provided 도서명(저자) explicitly, accept user's input as standard
+      if (isExplicitAuthor && rawAuthor) {
+        return {
+          title: rawTitle,
+          author: rawAuthor,
+          correctAuthor: rawAuthor,
+          formattedString: `${rawTitle}(${rawAuthor})`,
+          status: 'verified',
+          publisher: ''
+        };
+      }
+
+      // 3. Kakao Book Search API lookup
+      const kakaoResult = await searchKakaoBook(rawTitle);
+      if (kakaoResult) {
+        return kakaoResult;
+      }
+
+      return {
+        title: rawTitle,
+        author: '저자 미상',
+        correctAuthor: '',
+        formattedString: `${rawTitle}(저자 미상)`,
+        status: 'not_found',
+        publisher: ''
+      };
+    }
+
+    // Live suggestion chips as user types
+    function handleLiveSuggestions(val) {
+      clearTimeout(debounceTimer);
+      const container = document.getElementById('live-suggestions-container');
+      const list = document.getElementById('live-suggestions-list');
+      const trimmed = (val || '').trim();
+
+      if (!trimmed || trimmed.length < 1) {
+        container.classList.add('hidden');
+        container.classList.remove('flex');
+        return;
+      }
+
+      const cleanQ = trimmed.replace(/[\s\(\)]+/g, '').toLowerCase();
+      let matches = CURATED_BOOKS.filter(b => {
+        const full = `${b.title}${b.author}`.replace(/\s+/g, '').toLowerCase();
+        return full.includes(cleanQ) || cleanQ.includes(b.title.replace(/\s+/g, '').toLowerCase());
+      }).slice(0, 4);
+
+      if (matches.length > 0) {
+        renderSuggestionChips(matches);
+      } else {
+        container.classList.add('hidden');
+        container.classList.remove('flex');
+      }
+
+      // If Kakao Key is present and user typed 2+ chars, fetch live from Kakao
+      const kakaoKey = localStorage.getItem('kakao_rest_api_key');
+      if (kakaoKey && trimmed.length >= 2) {
+        debounceTimer = setTimeout(async () => {
+          const res = await searchKakaoBook(trimmed);
+          if (res && res.documents && res.documents.length > 0) {
+            const kakaoMatches = res.documents.slice(0, 4).map(d => ({
+              title: cleanTitle(d.title),
+              author: cleanAuthor((d.authors || []).join(', ') || '저자 미상')
+            }));
+            renderSuggestionChips(kakaoMatches);
+          }
+        }, 300);
+      }
+    }
+
+    function renderSuggestionChips(items) {
+      const container = document.getElementById('live-suggestions-container');
+      const list = document.getElementById('live-suggestions-list');
+      if (!items || items.length === 0) {
+        container.classList.add('hidden');
+        container.classList.remove('flex');
+        return;
+      }
+      container.classList.remove('hidden');
+      container.classList.add('flex');
+      list.innerHTML = items.map(b => `
+        <button
+          type="button"
+          onclick="addManualBook('${b.title}(${b.author})')"
+          class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-semibold border border-indigo-200/80 transition flex items-center gap-1 group shadow-sm"
+        >
+          <span>${b.title}(${b.author})</span>
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-indigo-500 group-hover:scale-110 transition"></i>
+        </button>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // Instant 1-Step Book Addition
+    async function addManualBook(presetString) {
+      const input = document.getElementById('manual-book-input');
+      const val = (presetString || input.value || '').trim();
+      if (!val) {
+        showToast('도서명을 입력해 주세요.', 'warning');
+        return;
+      }
+
+      let formatted = '';
+      let status = 'verified';
+      let publisher = '';
+
+      // Pattern 1: User explicitly typed '도서명(저자)'
+      const match = val.match(/^([^\(\)]+?)\s*\(\s*([^\(\)]+?)\s*\)$/);
+      if (match) {
+        const t = cleanTitle(match[1]);
+        const a = cleanAuthor(match[2]);
+        formatted = `${t}(${a})`;
+        const curated = CURATED_BOOKS.find(b => b.title.replace(/\s+/g, '') === t.replace(/\s+/g, ''));
+        if (curated) {
+          publisher = curated.publisher;
+          const isMismatch = curated.author.replace(/\s+/g, '') !== a.replace(/\s+/g, '') && !curated.author.includes(a) && !a.includes(curated.author);
+          status = isMismatch ? 'author_mismatch' : 'verified';
+        }
+      } else {
+        // Pattern 2: User typed '도서명 - 저자' or '도서명 / 저자'
+        const dashMatch = val.match(/^([^\-\/\:\[\]]+?)\s*[\-\/\:]\s*([^\-\/\:\[\]]+)$/);
+        if (dashMatch) {
+          const t = cleanTitle(dashMatch[1]);
+          const a = cleanAuthor(dashMatch[2]);
+          formatted = `${t}(${a})`;
+        } else {
+          // Pattern 3: Check Curated books database by exact title (e.g. '하늘과 바람과 별과 시', '데미안')
+          const cleanV = val.replace(/\s+/g, '');
+          const curated = CURATED_BOOKS.find(b => b.title.replace(/\s+/g, '') === cleanV);
+          if (curated) {
+            formatted = `${curated.title}(${curated.author})`;
+            publisher = curated.publisher;
+            status = 'verified';
+          } else {
+            // Pattern 4: Try Kakao Book Search API
+            const kakaoBook = await searchKakaoBook(val);
+            if (kakaoBook && kakaoBook.title && kakaoBook.author && kakaoBook.author !== '저자 미상') {
+              formatted = `${kakaoBook.title}(${kakaoBook.author})`;
+              publisher = kakaoBook.publisher;
+              status = 'verified';
+            } else {
+              // Pattern 5: Unresolvable / Not found in search -> Guide user to enter '도서명(저자)' format!
+              showToast(`💡 도서 검색이 되지 않는 도서입니다. 직접 '도서명(저자)' 형식(예: ${cleanTitle(val)}(저자명))으로 입력해 주세요.`, 'warning', 6000);
+              input.value = `${cleanTitle(val)}(`;
+              input.focus();
+              return;
+            }
+          }
+        }
+      }
+
+      if (studentBooks.some(b => b.formattedString === formatted)) {
+        showToast(`'${formatted}'은(는) 이미 등록된 도서입니다.`, 'warning');
+        return;
+      }
+
+      studentBooks.push({
+        id: 'book-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        formattedString: formatted,
+        status: status,
+        publisher: publisher
+      });
+
+      input.value = '';
+      const sugContainer = document.getElementById('live-suggestions-container');
+      if (sugContainer) {
+        sugContainer.classList.add('hidden');
+        sugContainer.classList.remove('flex');
+      }
+      syncCurrentStudentSubmission();
+      renderStudentBooks();
+      showToast(`'${formatted}' 등록되었습니다!`, 'success');
+      input.focus();
+    }
+
+    // Quick inline edit of a book
+    function editStudentBook(id) {
+      const book = studentBooks.find(b => b.id === id);
+      if (!book) return;
+      const updated = prompt('도서명과 저자를 수정하세요 (형식: 도서명(저자)):', book.formattedString);
+      if (updated && updated.trim()) {
+        const trimmed = updated.trim();
+        let formatted = trimmed;
+        if (!trimmed.includes('(')) {
+          formatted = `${trimmed}(저자 미상)`;
+        }
+        book.formattedString = formatted;
+        book.status = 'verified';
+        syncCurrentStudentSubmission();
+        renderStudentBooks();
+        showToast(`'${formatted}'(으)로 수정되어 즉시 반영되었습니다.`, 'info');
+      }
+    }
+
+    function removeStudentBook(id) {
+      const bookToDelete = studentBooks.find(b => b.id === id);
+      studentBooks = studentBooks.filter(b => b.id !== id);
+      syncCurrentStudentSubmission();
+      renderStudentBooks();
+      showToast(bookToDelete ? `'${bookToDelete.formattedString}' 삭제가 저장소 및 시트에 즉시 반영되었습니다.` : '도서가 삭제되었습니다.', 'info');
+    }
+
+    // Auto-save & sync student records to localStorage and Google Sheets on any change
+    function syncCurrentStudentSubmission() {
+      if (!currentStudent) return;
+      let list = getStoredSubmissions();
+      const existingIndex = list.findIndex(r =>
+        r.studentGrade === currentStudent.studentGrade &&
+        r.studentClass === currentStudent.studentClass &&
+        r.studentNumber === currentStudent.studentNumber &&
+        r.studentName === currentStudent.studentName
+      );
+
+      if (studentBooks.length === 0) {
+        if (existingIndex >= 0) {
+          list.splice(existingIndex, 1);
+          saveSubmissions(list);
+          triggerSheetAutoSync(list);
+        }
+        const statusText = document.getElementById('session-student-status-text');
+        if (statusText) {
+          statusText.innerHTML = '🗑️ <b class="text-rose-600">모든 도서가 삭제되어 제출 기록이 비워졌습니다.</b>';
+        }
+        return;
+      }
+
+      if (existingIndex >= 0) {
+        list[existingIndex].books = JSON.parse(JSON.stringify(studentBooks));
+        list[existingIndex].status = studentBooks.some(b => b.status !== 'verified') ? 'needs_review' : 'verified';
+        list[existingIndex].submittedAt = new Date().toISOString();
+        saveSubmissions(list);
+        triggerSheetAutoSync(list);
+
+        const statusText = document.getElementById('session-student-status-text');
+        if (statusText) {
+          statusText.innerHTML = `✅ <b class="text-emerald-700">변경사항 실시간 자동 반영됨</b> (${studentBooks.length}권 / ${new Date().toLocaleTimeString('ko-KR')})`;
+        }
+      }
+    }
+
+    function triggerSheetAutoSync(records) {
+      const webhookUrl = localStorage.getItem('book_record_webhook_url_korean_media');
+      const autoSync = localStorage.getItem('book_record_auto_sync_korean_media') === 'true';
+      if (webhookUrl && autoSync) {
+        fetch(webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'sync_all', subject: '국어(언어와 매체)', records: records })
+        }).catch(e => console.warn('Webhook auto sync failed:', e));
+      }
+    }
+
+    function renderStudentBooks() {
+      const container = document.getElementById('books-table-container');
+      const countText = document.getElementById('book-count-text');
+      const copyGroup = document.getElementById('copy-btn-group');
+      const submitSec = document.getElementById('submit-section');
+
+      countText.innerText = studentBooks.length;
+
+      if (studentBooks.length === 0) {
+        copyGroup.classList.add('hidden');
+        submitSec.classList.add('hidden');
+        container.innerHTML = `
+          <div class="py-12 text-center border-2 border-dashed border-slate-200 rounded-2xl">
+            <i data-lucide="book-marked" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+            <p class="text-sm font-semibold text-slate-700">아직 등록된 도서가 없습니다.</p>
+            <p class="text-xs text-slate-400 mt-1">위 입력창에 책 제목이나 저자를 입력하고 [Enter]를 누르면 즉시 등록됩니다.</p>
+          </div>`;
+      } else {
+        copyGroup.classList.remove('hidden');
+        copyGroup.classList.add('flex');
+        submitSec.classList.remove('hidden');
+
+        let rows = studentBooks.map((b, idx) => `
+          <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+            <td class="py-3 px-3 text-center font-bold text-slate-400">${idx + 1}</td>
+            <td class="py-3 px-4 font-bold text-slate-900 text-sm">
+              <span class="text-indigo-950">${b.formattedString}</span>
+            </td>
+            <td class="py-3 px-4">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${b.status === 'verified' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
+                <i data-lucide="${b.status === 'verified' ? 'check-circle-2' : 'help-circle'}" class="w-3.5 h-3.5"></i>
+                ${b.status === 'verified' ? '실존 도서 확인' : '저자 확인 필요'}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-xs text-slate-500 font-medium">${b.publisher || '-'}</td>
+            <td class="py-3 px-3 text-center">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="editStudentBook('${b.id}')" title="도서명/저자 직접 수정" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition">
+                  <i data-lucide="edit-3" class="w-4 h-4"></i>
+                </button>
+                <button onclick="removeStudentBook('${b.id}')" title="도서 삭제" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+        container.innerHTML = `
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase bg-slate-50">
+                <th class="py-3 px-3 w-12 text-center">순번</th>
+                <th class="py-3 px-4">생기부 표준 기재 형식 [도서명(저자)]</th>
+                <th class="py-3 px-4 w-36">검증 상태</th>
+                <th class="py-3 px-4 w-28">출판사</th>
+                <th class="py-3 px-3 w-20 text-center">관리</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">${rows}</tbody>
+          </table>
+          <div class="mt-4 p-4 rounded-xl bg-slate-900 text-slate-100">
+            <span class="text-xs font-bold text-indigo-300 block mb-1">NEIS 생기부 기재 미리보기</span>
+            <div class="p-3 bg-slate-800 rounded-xl text-xs font-medium text-slate-200 select-all leading-relaxed">
+              ${studentBooks.map(b => b.formattedString).join(', ')}
+            </div>
+          </div>`;
+      }
+      lucide.createIcons();
+    }
+
+    function copyNeisText(type) {
+      if (studentBooks.length === 0) return;
+      const text = type === 'comma'
+        ? studentBooks.map(b => b.formattedString).join(', ')
+        : studentBooks.map(b => b.formattedString).join('\n');
+
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(type === 'comma' ? 'NEIS 쉼표 구분 텍스트가 복사되었습니다!' : '줄바꿈 형식으로 복사되었습니다!', 'success');
+      });
+    }
+
+    // Student Authentication & Session
+    function handleStudentLogin(e) {
+      if (e) e.preventDefault();
+      const grade = document.getElementById('login-student-grade').value;
+      const studentClass = document.getElementById('login-student-class').value.trim();
+      const studentNumber = document.getElementById('login-student-number').value.trim();
+      const studentName = document.getElementById('login-student-name').value.trim();
+
+      if (!studentClass || !studentNumber || !studentName) {
+        showToast('반, 번호, 이름을 모두 입력해 주세요.', 'warning');
+        return;
+      }
+
+      currentStudent = {
+        academicYear: '2026',
+        studentGrade: grade,
+        studentClass: studentClass,
+        studentNumber: studentNumber,
+        studentName: studentName
+      };
+
+      // Check if student already submitted before
+      const records = getStoredSubmissions();
+      const existing = records.find(r =>
+        r.studentGrade === grade &&
+        r.studentClass === studentClass &&
+        r.studentNumber === studentNumber &&
+        r.studentName === studentName
+      );
+
+      const loginCard = document.getElementById('student-login-card');
+      const workspace = document.getElementById('student-workspace');
+      const badge = document.getElementById('session-student-badge');
+      const statusText = document.getElementById('session-student-status-text');
+      const submitBtnText = document.getElementById('submit-btn-text');
+
+      badge.innerText = `${grade}학년 ${studentClass}반 ${studentNumber}번 ${studentName} 학생`;
+
+      if (existing && existing.books && existing.books.length > 0) {
+        studentBooks = JSON.parse(JSON.stringify(existing.books));
+        statusText.innerHTML = `📄 <b class="text-indigo-700">이전에 제출한 기록(${existing.books.length}권)</b>을 불러왔습니다. 수정 후 다시 [최종 제출]을 누르면 업데이트됩니다.`;
+        submitBtnText.innerText = '생기부 독서활동기록 수정(업데이트) 제출하기';
+        showToast(`${studentName} 학생의 기존 제출 내역(${existing.books.length}권)을 불러왔습니다.`, 'info', 4000);
+      } else {
+        studentBooks = [];
+        statusText.innerHTML = '✨ <b class="text-emerald-700">신규 독서기록 작성</b> 중입니다. 도서를 입력한 후 제출해 주세요.';
+        submitBtnText.innerText = '생기부 독서활동기록 최종 제출하기';
+        showToast(`${studentName} 학생으로 접속했습니다.`, 'success');
+      }
+
+      loginCard.classList.add('hidden');
+      workspace.classList.remove('hidden');
+      renderStudentBooks();
+      lucide.createIcons();
+    }
+
+    function logoutStudent() {
+      currentStudent = null;
+      studentBooks = [];
+      document.getElementById('student-workspace').classList.add('hidden');
+      document.getElementById('student-login-card').classList.remove('hidden');
+      document.getElementById('manual-book-input').value = '';
+      document.getElementById('verification-banner').classList.add('hidden');
+      showToast('학생 로그아웃되었습니다.', 'info');
+      lucide.createIcons();
+    }
+
+    // Submit Record
+    async function submitStudentRecord() {
+      if (!currentStudent) {
+        showToast('학생 로그인이 필요합니다.', 'error');
+        return;
+      }
+      if (studentBooks.length === 0) {
+        showToast('등록된 도서가 없습니다. 도서를 1권 이상 입력해 주세요.', 'warning');
+        return;
+      }
+
+      const list = getStoredSubmissions();
+      const existingIndex = list.findIndex(r =>
+        r.studentGrade === currentStudent.studentGrade &&
+        r.studentClass === currentStudent.studentClass &&
+        r.studentNumber === currentStudent.studentNumber &&
+        r.studentName === currentStudent.studentName
+      );
+
+      const recordToSave = {
+        id: existingIndex >= 0 ? list[existingIndex].id : ('sub-' + Date.now()),
+        academicYear: currentStudent.academicYear,
+        subjectOrArea: '국어(언어와 매체)',
+        studentGrade: currentStudent.studentGrade,
+        studentClass: currentStudent.studentClass,
+        studentNumber: currentStudent.studentNumber,
+        studentName: currentStudent.studentName,
+        books: studentBooks,
+        status: studentBooks.some(b => b.status !== 'verified') ? 'needs_review' : 'verified',
+        submittedAt: new Date().toISOString(),
+        teacherComment: existingIndex >= 0 ? (list[existingIndex].teacherComment || '') : ''
+      };
+
+      if (existingIndex >= 0) {
+        list[existingIndex] = recordToSave;
+      } else {
+        list.unshift(recordToSave);
+      }
+      saveSubmissions(list);
+
+      // Google Sheet Real-time auto sync
+      const webhookUrl = localStorage.getItem('book_record_webhook_url_korean_media');
+      const autoSync = localStorage.getItem('book_record_auto_sync_korean_media') === 'true';
+      if (webhookUrl && autoSync) {
+        fetch(webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'sync_all', subject: '국어(언어와 매체)', records: list })
+        }).catch(e => console.warn('Webhook auto sync failed:', e));
+      }
+
+      const statusText = document.getElementById('session-student-status-text');
+      statusText.innerHTML = `✅ <b class="text-emerald-700">국어(언어와 매체) 제출(수정) 완료</b> (${studentBooks.length}권 / ${new Date().toLocaleTimeString('ko-KR')})`;
+      document.getElementById('submit-btn-text').innerText = '국어(언어와 매체) 독서활동기록 수정(업데이트) 제출하기';
+
+      showToast(`🎉 ${currentStudent.studentName} 학생의 국어(언어와 매체) 독서기록(${studentBooks.length}권)이 성공적으로 제출되었습니다!`, 'success', 5000);
+      renderStudentBooks();
+    }
+
+    // ===================== TEACHER LOGIC =====================
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('admin-pin-input').value.trim();
+      const errorBox = document.getElementById('login-error-msg');
+      const errorText = document.getElementById('login-error-text');
+
+      if (pin === 'admin1234') {
+        isAdminLoggedIn = true;
+        document.getElementById('teacher-login-card').classList.add('hidden');
+        document.getElementById('teacher-dashboard-content').classList.remove('hidden');
+        document.getElementById('btn-logout').classList.remove('hidden');
+        errorBox.classList.add('hidden');
+        renderTeacherDashboard();
+        showToast('교사용 관리자로 로그인되었습니다.', 'success');
+      } else {
+        errorBox.classList.remove('hidden');
+        errorText.innerText = '관리자 비밀번호가 일치하지 않습니다.';
+      }
+      lucide.createIcons();
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      document.getElementById('teacher-login-card').classList.remove('hidden');
+      document.getElementById('teacher-dashboard-content').classList.add('hidden');
+      document.getElementById('btn-logout').classList.add('hidden');
+      document.getElementById('admin-pin-input').value = '';
+      showToast('로그아웃되었습니다.', 'info');
+      switchTab('student');
+    }
+
+    function renderTeacherDashboard() {
+      const records = getStoredSubmissions();
+      const totalStudents = records.length;
+      let totalBooks = 0;
+      let verifiedBooks = 0;
+      let needsReview = 0;
+
+      records.forEach(r => {
+        (r.books || []).forEach(b => {
+          totalBooks++;
+          if (b.status === 'verified') verifiedBooks++;
+          else needsReview++;
+        });
+      });
+
+      document.getElementById('stat-total-students').innerText = totalStudents;
+      document.getElementById('stat-total-books').innerText = totalBooks;
+      document.getElementById('stat-verify-rate').innerText = totalBooks > 0 ? Math.round((verifiedBooks / totalBooks) * 100) + '%' : '100%';
+      document.getElementById('stat-needs-review').innerText = needsReview;
+      document.getElementById('table-student-count').innerText = totalStudents;
+
+      // Render Table
+      const container = document.getElementById('teacher-table-container');
+      if (records.length === 0) {
+        container.innerHTML = '<div class="py-8 text-center text-slate-400">제출된 학생 기록이 없습니다.</div>';
+        return;
+      }
+
+      let rows = records.map((s) => {
+        const neis = (s.books || []).map(b => b.formattedString).join(', ');
+        return `
+          <tr class="hover:bg-slate-50 border-b border-slate-100 transition text-xs sm:text-sm">
+            <td class="py-3.5 px-3 text-center font-semibold text-slate-700">${s.studentGrade}-${s.studentClass}-${s.studentNumber}</td>
+            <td class="py-3.5 px-3 font-bold text-slate-900">${s.studentName}</td>
+            <td class="py-3.5 px-4 font-semibold text-slate-900">${neis}</td>
+            <td class="py-3.5 px-3 text-center font-bold text-slate-700">${(s.books || []).length}권</td>
+            <td class="py-3.5 px-3">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${s.status === 'verified' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                ${s.status === 'verified' ? '검증 완료' : '확인 필요'}
+              </span>
+            </td>
+            <td class="py-3.5 px-3 text-center">
+              <button onclick="copySingleStudentNeis('${s.id}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium">복사</button>
+            </td>
+            <td class="py-3.5 px-3 text-center">
+              <button onclick="deleteStudentRecord('${s.id}')" class="p-1 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase bg-slate-50">
+              <th class="py-3 px-3 w-24 text-center">학적</th>
+              <th class="py-3 px-3 w-20">이름</th>
+              <th class="py-3 px-4">생기부 기재 텍스트 [도서명(저자)]</th>
+              <th class="py-3 px-3 w-16 text-center">도서수</th>
+              <th class="py-3 px-3 w-24">검증상태</th>
+              <th class="py-3 px-3 w-20 text-center">NEIS 복사</th>
+              <th class="py-3 px-3 w-14 text-center">삭제</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">${rows}</tbody>
+        </table>`;
+      lucide.createIcons();
+    }
+
+    function copySingleStudentNeis(id) {
+      const records = getStoredSubmissions();
+      const student = records.find(r => r.id === id);
+      if (!student) return;
+      const text = student.books.map(b => b.formattedString).join(', ');
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`${student.studentName} 학생의 독서기록이 복사되었습니다.`, 'success');
+      });
+    }
+
+    function deleteStudentRecord(id) {
+      if (!confirm('해당 학생의 기록을 삭제하시겠습니까?')) return;
+      let list = getStoredSubmissions();
+      list = list.filter(r => r.id !== id);
+      saveSubmissions(list);
+      renderTeacherDashboard();
+      showToast('삭제 완료되었습니다.', 'info');
+    }
+
+    function clearAllSubmissions() {
+      const records = getStoredSubmissions();
+      if (records.length === 0) {
+        showToast('삭제할 제출 기록이 없습니다.', 'info');
+        return;
+      }
+      if (!confirm(`현재 등록된 모든 학생 제출 기록(${records.length}건)을 완전히 삭제하시겠습니까?`)) return;
+      saveSubmissions([]);
+      renderTeacherDashboard();
+      showToast('모든 학생 제출 기록이 초기화되었습니다.', 'success');
+    }
+
+    // Teacher Student Record Text & PDF Analysis
+    async function analyzeTeacherText() {
+      const text = document.getElementById('teacher-extract-text').value.trim();
+      const resultsContainer = document.getElementById('teacher-extracted-results');
+
+      if (!text) {
+        showToast('분석할 생기부 본문 텍스트를 입력해 주세요.', 'warning');
+        return;
+      }
+
+      showToast('생기부 본문 문맥 및 도서 검증 중...', 'info');
+
+      const cleanedText = text.replace(/\r?\n/g, ' ');
+      const candidates = [];
+      const seen = new Set();
+
+      const addCandidate = (t, a) => {
+        const cleanT = (t || '').replace(/[「」『』‘'""<>]/g, '').trim();
+        const cleanA = (a || '').trim();
+        if (!cleanT || cleanT.length < 2 || cleanT.length > 45) return;
+        if (/다$|함$|임$|음$|것$|기$/.test(cleanT)) return;
+        const key = `${cleanT}::${cleanA}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          candidates.push({ title: cleanT, author: cleanA });
+        }
+      };
+
+      // 1. Bracket & Quote matches: 「」, 『』, ‘’, "", “”, 〈〉, 《》, []
+      const quotesRegex = /[「『'"‘“〈《\[]([가-힣A-Za-z0-9\s.,:?!·\-]{2,45}?)[」』'"’”〉》\]](?:\s*\(\s*([가-힣A-Za-z0-9\s·]{1,20}?)\s*\))?/g;
+      for (const m of cleanedText.matchAll(quotesRegex)) {
+        addCandidate(m[1], m[2]);
+      }
+
+      // 2. Explicit Title(Author) without quotes
+      const explicitRegex = /([가-힣A-Za-z0-9\s.,:?!·\-]{2,30}?)\s*\(\s*([가-힣A-Za-z0-9\s·]{2,15}?)\s*\)/g;
+      for (const m of cleanedText.matchAll(explicitRegex)) {
+        addCandidate(m[1], m[2]);
+      }
+
+      // 3. Reading verb matches
+      const verbRegex = /([가-힣A-Za-z0-9\s.,:?!·\-]{2,30}?)(?:을|를)\s*(?:읽고|읽으며|읽음|읽은|탐독하고|탐독함|탐독한|독파하고|독파함|접하고|접함|접한|독서하고|독서함|통해\s*읽고)/g;
+      for (const m of cleanedText.matchAll(verbRegex)) {
+        const segment = m[1].trim();
+        const words = segment.split(/\s+/);
+        if (words.length >= 1 && words.length <= 4) {
+          addCandidate(words.join(' '), undefined);
+        } else if (words.length > 4) {
+          addCandidate(words.slice(-2).join(' '), undefined);
+        }
+      }
+
+      const verifiedList = [];
+      for (const c of candidates) {
+        const v = await verifyBook(c.author ? `${c.title}(${c.author})` : c.title);
+        if (v && (v.status === 'verified' || v.status === 'author_mismatch')) {
+          if (!verifiedList.some(item => item.formattedString === v.formattedString)) {
+            verifiedList.push(v);
+          }
+        }
+      }
+
+      resultsContainer.classList.remove('hidden');
+      if (verifiedList.length === 0) {
+        resultsContainer.innerHTML = '<p class="text-xs text-slate-500 py-2">생기부 문맥(‘도서명’, 『도서명』, ~를 읽고 등) 속 도서를 발견하지 못했습니다.</p>';
+      } else {
+        let cards = verifiedList.map(item => `
+          <div class="p-3 bg-indigo-50/70 border border-indigo-100 rounded-xl flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-sm text-slate-900">${item.formattedString}</p>
+              <p class="text-[11px] text-slate-500">${item.publisher ? `출판사: ${item.publisher}` : '실존 도서 확인'}</p>
+            </div>
+            <button onclick="navigator.clipboard.writeText('${item.formattedString}').then(()=>showToast('복사됨', 'success'))" class="px-2.5 py-1 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-50">복사</button>
+          </div>
+        `).join('');
+
+        resultsContainer.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-700">검출된 도서 목록 (${verifiedList.length}건)</span>
+            <button onclick="navigator.clipboard.writeText('${verifiedList.map(b => b.formattedString).join(', ')}').then(()=>showToast('전체 복사됨', 'success'))" class="text-xs font-bold text-indigo-600 hover:underline">NEIS 전체 복사</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${cards}</div>`;
+      }
+      lucide.createIcons();
+    }
+
+    async function handleTeacherFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('teacher-file-name').innerText = file.name;
+
+      if (file.name.endsWith('.pdf')) {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let fullText = '';
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const textContent = await page.getTextContent();
+          fullText += textContent.items.map(item => item.str).join(' ') + '\n';
+        }
+        document.getElementById('teacher-extract-text').value = fullText;
+        analyzeTeacherText();
+      } else {
+        const text = await file.text();
+        document.getElementById('teacher-extract-text').value = text;
+        analyzeTeacherText();
+      }
+    }
+
+    // Google Sheets Integration
+    function saveSheetSettings() {
+      const url = document.getElementById('sheet-webhook-url').value.trim();
+      if (!url) {
+        showToast('Webhook URL을 입력해 주세요.', 'warning');
+        return;
+      }
+      localStorage.setItem('book_record_webhook_url_korean_media', url);
+      showToast('국어(언어와 매체) 구글 시트 연동 URL이 저장되었습니다.', 'success');
+    }
+
+    function toggleAutoSync(val) {
+      localStorage.setItem('book_record_auto_sync_korean_media', val ? 'true' : 'false');
+      showToast(`실시간 자동 동기화가 ${val ? '활성화' : '비활성화'}되었습니다.`, 'info');
+    }
+
+    async function triggerSheetSync() {
+      const inputUrl = document.getElementById('sheet-webhook-url').value.trim();
+      const url = inputUrl || localStorage.getItem('book_record_webhook_url_korean_media');
+      if (!url) {
+        showToast('구글 시트 Webhook URL을 먼저 입력하세요.', 'warning');
+        return;
+      }
+      localStorage.setItem('book_record_webhook_url_korean_media', url);
+
+      const records = getStoredSubmissions();
+      showToast('구글 시트로 동기화 중...', 'info');
+
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'sync_all', subject: '국어(언어와 매체)', records: records })
+        });
+        showToast('🎉 국어(언어와 매체) 구글 스프레드시트에 성공적으로 동기화되었습니다!', 'success', 4000);
+      } catch (e) {
+        console.error(e);
+        showToast('동기화 실패: 네트워크 상태를 확인하세요.', 'error');
+      }
+    }
+
+    function exportToExcel() {
+      const records = getStoredSubmissions();
+      const rows = records.map(r => ({
+        '학년도': r.academicYear,
+        '교과목': '국어(언어와 매체)',
+        '학년': r.studentGrade + '학년',
+        '반': r.studentClass + '반',
+        '번호': r.studentNumber + '번',
+        '이름': r.studentName,
+        'NEIS 생기부 기재 텍스트': (r.books || []).map(b => b.formattedString).join(', '),
+        '도서 수': (r.books || []).length,
+        '도서 세부 목록': (r.books || []).map((b, i) => `${i + 1}. ${b.formattedString}`).join('\n'),
+        '검증 상태': r.status === 'verified' ? '검증 완료' : '확인 필요',
+        '제출 일시': new Date(r.submittedAt).toLocaleString('ko-KR')
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '국어(언어와매체)_세특');
+      XLSX.writeFile(wb, `2026학년도_국어(언어와매체)_독서활동기록_${new Date().toISOString().slice(0,10)}.xlsx`);
+      showToast('국어(언어와 매체) 엑셀 파일이 다운로드되었습니다.', 'success');
+    }
+
+    // Modal Helpers
+    function openGuideModal() { document.getElementById('guide-modal').classList.remove('hidden'); }
+    function closeGuideModal() { document.getElementById('guide-modal').classList.add('hidden'); }
+    function copyAppsScriptCode() {
+      const code = document.getElementById('apps-script-code').innerText;
+      navigator.clipboard.writeText(code).then(() => showToast('Apps Script 코드가 복사되었습니다!', 'success'));
+    }
+
+    // Toast UI
+    function showToast(msg, type = 'info', duration = 3000) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `flex items-center gap-2.5 p-3.5 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold pointer-events-auto backdrop-blur-md transition-all duration-300 ${
+        type === 'success' ? 'bg-emerald-950/90 text-emerald-100 border-emerald-800' :
+        type === 'error' ? 'bg-rose-950/90 text-rose-100 border-rose-800' :
+        type === 'warning' ? 'bg-amber-950/90 text-amber-100 border-amber-800' :
+        'bg-slate-900/90 text-slate-100 border-slate-700'
+      }`;
+      toast.innerHTML = `<span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), duration);
+    }
+
+    // On Load
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      updateKakaoKeyBadge();
+      renderStudentBooks();
+      const savedUrl = localStorage.getItem('book_record_webhook_url_korean_media');
+      if (savedUrl) document.getElementById('sheet-webhook-url').value = savedUrl;
+      const autoSync = localStorage.getItem('book_record_auto_sync_korean_media') === 'true';
+      document.getElementById('sheet-auto-sync').checked = autoSync;
+    });
+  </script>
+</body>
+</html>
